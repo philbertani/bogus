@@ -385,9 +385,12 @@ export function loadDictionary(cb) {
       ANAL.computeProbabilities();
       console.log(ANAL.probabilities);
 
+      // we want to sort the portuguese in english alphabet order - so for example c, and ç are the same
+      const sortedWords = words.sort();
+
       //return { words, definitions, letterDist: ANAL.rndMap };
-      return {portugueseWords: words, 
-              portugueseDefs:[...words], 
+      return {portugueseWords: sortedWords, 
+              portugueseDefs:[...sortedWords], 
               portugueseLetterDist: ANAL.rndMap }
       
     } catch (error) {

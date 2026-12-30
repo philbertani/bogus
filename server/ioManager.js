@@ -28,6 +28,7 @@ export class ioManager {
 
       this.setHandlers(this.io);
 
+      /*
       this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"five","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.english,this.BOARDTYPES.NORMAL,"five","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"five","WordRace",this.VARIATIONS.WORDRACE);
@@ -44,18 +45,33 @@ export class ioManager {
       this.newGameRoom(dict.russian,this.BOARDTYPES.TORUS,"russianFive","WordRace",this.VARIATIONS.WORDRACE);
 
       // no diacrit marks on the portuguese either
+      // mato and pasme are in dict but not getting found by gridsearch
       this.newGameRoom(dict.portuguese,this.BOARDTYPES.NORMAL,"portugueseFive","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.portuguese,this.BOARDTYPES.TORUS,"portugueseFive","",this.VARIATIONS.WORDFIND);
+      */
 
-
+      /*
       const noLunaBoard = [
         ['O','Ñ','D','S','E'],
         ['U','N','E','I','S'],
         ['R','D','L','L','C'],
         ['O','I','U','N','A'],
         ['N','I','C','N','N'] ];
-      //this.newGameRoom(dict.spanishLoose,this.BOARDTYPES.TORUS,"spanishDebug",noLunaBoard);
+      */
+      //this.newGameRoom(dict.spanishLoose,this.BOARDTYPES.TORUS,"spanishDebug","",this.VARIATIONS.WORDFIND,noLunaBoard);
       
+
+      const noMatoBoard = [
+        ['i','r','o','a','r'],
+        ['t','o','a','r','i'],
+        ['a','a','e','u','o'],
+        ['a','m','s','a','r'],
+        ['u','c','m','a','p']
+      ];
+
+      this.newGameRoom(dict.portuguese,this.BOARDTYPES.NORMAL,"portugueseFive","",
+        this.VARIATIONS.WORDFIND,noMatoBoard);
+
       console.log('game rooms:',this.roomInfo);
 
       this.statsInterval = setInterval( ()=>{

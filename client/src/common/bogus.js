@@ -90,6 +90,9 @@ class bogusMain {
     this.paths = {};
     this.words6 = [];  //make sure to reinitialize everything here or else! duhhh
 
+    const debugWord = bsearch(this.words,'mato');
+    console.log('debug word result',debugWord);
+
     for (let j=0; j<this.N; j++) {
       for (let i=0; i<this.M; i++) {
         const visited = Array.from(Array(this.rank.M), () =>
