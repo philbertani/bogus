@@ -1,13 +1,29 @@
 // ld = letter distribution
+// if ld is not specified we get it from the ANAL class by computing letter probabilities on the fly
 
 //time to get rid of the boggle dice and just use the 
 //letter frequencies directly
 
 const gameTypes = {
+
+  portugueseFive:{
+    rank: {M:5, N:5},
+    minLetters: 3,
+    name: "Portuguese 5x5",
+    ld: []    
+  },
+
   russianFive:{
     rank: {M:5, N:5},
     minLetters: 3,
     name: "Russian 5x5",
+    ld: []    
+  },
+
+    russianSeven:{
+    rank: {M:7, N:7},
+    minLetters: 3,
+    name: "Russian 7x7",
     ld: []    
   },
 

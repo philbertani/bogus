@@ -28,30 +28,26 @@ export class ioManager {
 
       this.setHandlers(this.io);
 
-      //dumbass just change the args to an object to avoid much pain
       this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"five","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.english,this.BOARDTYPES.NORMAL,"five","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"five","WordRace",this.VARIATIONS.WORDRACE);
-
+      this.newGameRoom(dict.english,this.BOARDTYPES.NORMAL,"four","",this.VARIATIONS.WORDFIND);
       
-      this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"englishEight","WordRace",this.VARIATIONS.WORDRACE);
+      this.newGameRoom(dict.english,this.BOARDTYPES.NORMAL,"englishSeven","WordRace",this.VARIATIONS.WORDRACE);
       this.newGameRoom(dict.hebrew,this.BOARDTYPES.TORUS,"hebrewFive","",this.VARIATIONS.WORDFIND);
-      this.newGameRoom(dict.spanish,this.BOARDTYPES.TORUS,"spanishFive","",this.VARIATIONS.WORDFIND);
+     
+      //spanish without considering diacrit marks like over the n
       this.newGameRoom(dict.spanishLoose,this.BOARDTYPES.TORUS,"spanishFiveLoose","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.italian,this.BOARDTYPES.TORUS,"italianFive","",this.VARIATIONS.WORDFIND);
 
-
-      //this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"englishSix","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.russian,this.BOARDTYPES.NORMAL,"russianFive","",this.VARIATIONS.WORDFIND);
-
-      //this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"four","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.russian,this.BOARDTYPES.TORUS,"russianFive","WordRace",this.VARIATIONS.WORDRACE);
 
-      //this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"englishSeven","",this.VARIATIONS.WORDFIND);
-      this.newGameRoom(dict.russian,this.BOARDTYPES.TORUS,"russianFive","",this.VARIATIONS.WORDFIND);
-      this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"englishEight","",this.VARIATIONS.WORDFIND);
-      
-    
+      // no diacrit marks on the portuguese either
+      this.newGameRoom(dict.portuguese,this.BOARDTYPES.NORMAL,"portugueseFive","",this.VARIATIONS.WORDFIND);
+      this.newGameRoom(dict.portuguese,this.BOARDTYPES.TORUS,"portugueseFive","",this.VARIATIONS.WORDFIND);
+
+
       const noLunaBoard = [
         ['O','Ñ','D','S','E'],
         ['U','N','E','I','S'],

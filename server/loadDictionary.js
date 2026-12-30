@@ -1,5 +1,6 @@
 import {promises as fs} from 'fs'
 
+
 class LetterFrequencyAnalyzer {
   
   numLetters = 0;
@@ -50,7 +51,7 @@ class LetterFrequencyAnalyzer {
       this.probabilities[letter] = this.freqs[letter]/this.letterCounts["VALID"];
     }
 
-    const rndBase = 100;
+    const rndBase = 1000;
     const rndMap = this.rndMap;
     let start = 0, end=0;
     //now create a map from 0 to 1000 where each letter is represented based on its probability
@@ -87,6 +88,10 @@ export function loadDictionary(cb) {
 
   const loadData = async (cb) => {
 
+    //const { russianWords, russianDefs, russianLetterDist } = await loadEnRuJustSplit();
+
+    const { portugueseWords, portugueseDefs, portugueseLetterDist} = await loadPortugueseDict();
+
     const { russianWords, russianDefs, russianLetterDist } = await loadRussianDict();
 
     const { words, definitions, letterDist } = await loadDict();
@@ -105,7 +110,8 @@ export function loadDictionary(cb) {
             spanish:{ words:spanishWords, definitions:spanishDefs },
             spanishLoose:{ words:spanishLooseWords, definitions:spanishLooseDefs},
             italian: { words:italianWords, definitions:italianDefs},
-            russian: { words:russianWords, definitions:russianDefs, letterDist:russianLetterDist}
+            russian: { words:russianWords, definitions:russianDefs, letterDist:russianLetterDist},
+            portuguese: { words:portugueseWords, definitions:portugueseDefs, letterDist:portugueseLetterDist}
           };
   };
 
@@ -121,11 +127,20 @@ export function loadDictionary(cb) {
     'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', 'я'
   ];
 
+  // need to specify the locale to RU when sorting
+  // LC_ALL=ru_RU.UTF-8 sort russian.utf-8  > russian_sorted.txt
+
   Alphabet.russian_lowcase = [
     'а', 'б', 'в', 'г', 'д', 'е', 'ё', 'ж', 'з', 'и', 'й', 'к', 
     'л', 'м', 'н', 'о', 'п', 'р', 'с', 'т', 'у', 'ф', 'х', 'ц', 
     'ч', 'ш', 'щ', 'ъ', 'ы', 'ь', 'э', 'ю', 'я'
   ];
+
+  Alphabet.portuguese_lowcase = [
+    'a','b','c','d','e','f','g','h','i','j','k',
+    'l','m','n','o','p','q','r','s','t','u','v',
+    'w','x','y','z'
+  ]
 
   const loadDict = async () => {
     try {
@@ -160,8 +175,14 @@ export function loadDictionary(cb) {
   };
 
   function toLower( word, validMap ) {
+
+    if ( !word ) {
+      return {lower:word,valid:false};
+    }
+
     let lowerCaseWord = '';
     let isValid = true;
+
     for (const letter of word) {
       lowerCaseWord += letter.toLowerCase();
 
@@ -190,7 +211,11 @@ export function loadDictionary(cb) {
       validMap[letter] = 1;
     }
 
-    for (const word of words) {
+    for (const wordx of words) {
+
+      let word = wordx;
+      if (word.at(-1) == ',' )  word = wordx.slice(0,-1);
+      if (word.at(-1) == ';' )  word = wordx.slice(0,-1);
 
       const {lower:lcase,valid} = toLower(word, validMap);
 
@@ -215,6 +240,163 @@ export function loadDictionary(cb) {
     return validWords;
   }
 
+  const loadEnRuJustSplit = async() => {
+    const allText = await fs.readFile("./en-ru.txt", "utf-8");
+    const elems = allText.split(' ');
+    console.log(elems.length);
+    let validWords = checkWords(elems, Alphabet["russian_lowcase"]);
+
+    //validWords.sort();
+
+    const sortedUniqueWords= [...new Set(validWords)].sort((a, b) => a.localeCompare(b,'ru'));
+
+
+    console.log('num valid words: ',sortedUniqueWords.length);
+
+    const ANAL = new LetterFrequencyAnalyzer( Alphabet["russian_lowcase"] );
+
+    for (const word of sortedUniqueWords) {
+      ANAL.addLetters(word);
+    }
+
+    ANAL.computeProbabilities();
+    console.log(ANAL.probabilities);
+
+    // write out the russian words
+    const data = sortedUniqueWords.join('\n');
+    
+    await fs.writeFile('./russian-extract.txt', data, 'utf8');
+    
+    return {russianWords: sortedUniqueWords, russianDefs:[...sortedUniqueWords], russianLetterDist: ANAL.rndMap }
+      
+  }
+
+  const loadENRU = async() => {
+    try {
+      const allText = await fs.readFile("./en-ru.txt", "utf-8");
+
+      const defs = allText.split(/_____/);
+
+      // defs[1568] is abaca - the first real word - start here 
+      console.log('starting processing at element #1568');
+
+      for (let i=1572; i<defs.length; i++) {
+
+        const def = defs[i];
+
+        const lines = def.replace(/\r/g, "").split(/\n/);
+
+        const notEmpty = [];
+        for (const line of lines) {
+          // the first non empty line is the English word
+          if (line) {
+            notEmpty.push(line);
+          }
+        }
+
+        const englishDef = notEmpty[0];
+
+        const start = notEmpty[1];
+
+        let goodDef = false;
+        let russianWords = '';
+        let actualRussianWordsStart = -1;
+
+        //there should be an english pronunciation in []
+        const leftBracket = start.indexOf('[');
+        if (leftBracket > -1) {
+          const rightBracket = start.indexOf(']');
+          if (rightBracket > -1) {
+
+            goodDef = true;
+
+            let remaining = start.substring(rightBracket+1);
+
+            const elems = remaining.split(' ');
+          
+            // find the first elem that is not null and does not start with _
+
+            let inParen = false;
+            for (let i=0; i<elems.length; i++) {
+              const word = elems[i];
+              if (!word) continue;
+              if (word[0] == '_' || word == 'от') continue;
+
+              if ( word[0] == '(' ) {
+                //find the matching )
+                inParen = true;
+                continue;
+              }
+
+              if (inParen && word.at(-1)==')') {
+                inParen = false;
+                continue;
+              }
+              else if (inParen) {
+                continue;
+              }
+
+              actualRussianWordsStart = i;
+              russianWords = elems;
+              break;
+
+            }
+
+          }
+        }
+
+        if ( !goodDef ) {
+          console.log('strange formatting: ', def);
+          break;
+        }
+
+        if ( actualRussianWordsStart > -1 ) {
+          //everything is on one line
+          console.log(russianWords);
+        }
+        
+
+      }
+
+    }
+    catch (error) {
+      throw error;
+    }
+
+  }
+
+  const loadPortugueseDict = async() => {
+
+    //we are ignoring that portguese has multiple ways of pronouncing vowels
+    //when diacrit marks are added, or at least this word list is missing them
+
+    try {
+
+      const dictText = await fs.readFile("./portuguese-word-list.txt", "utf-8");
+
+      const words = dictText.replace(/\r/g, "").split(/\n/); //making sure to remove carriage controls first
+      
+      const ANAL = new LetterFrequencyAnalyzer( Alphabet["portuguese_lowcase"] );
+
+      for (const word of words) {
+        ANAL.addLetters(word);
+      }
+
+      ANAL.computeProbabilities();
+      console.log(ANAL.probabilities);
+
+      //return { words, definitions, letterDist: ANAL.rndMap };
+      return {portugueseWords: words, 
+              portugueseDefs:[...words], 
+              portugueseLetterDist: ANAL.rndMap }
+      
+    } catch (error) {
+      throw error;
+    }
+
+  }
+
+
   const loadRussianDict = async() => {
 
     // the Russian word list has a bunch of words with dashes and dots
@@ -222,7 +404,10 @@ export function loadDictionary(cb) {
     // we only want words that are just all lower case with no non alphabetic symbols for now
 
     try {
-      const dictText = await fs.readFile("./russian.utf-8", "utf-8");
+
+      //const dictText = await fs.readFile("./russian.utf-8", "utf-8");
+      const dictText = await fs.readFile("./russian_wordlist.txt", "utf-8");
+
       const words = dictText.replace(/\r/g, "").split(/\n/); //making sure to remove carriage controls first
       
       const validWords = checkWords(words, Alphabet["russian_lowcase"]);
