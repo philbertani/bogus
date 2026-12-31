@@ -28,7 +28,7 @@ export class ioManager {
 
       this.setHandlers(this.io);
 
-      /*
+      
       this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"five","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.english,this.BOARDTYPES.NORMAL,"five","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.english,this.BOARDTYPES.TORUS,"five","WordRace",this.VARIATIONS.WORDRACE);
@@ -48,7 +48,7 @@ export class ioManager {
       // mato and pasme are in dict but not getting found by gridsearch
       this.newGameRoom(dict.portuguese,this.BOARDTYPES.NORMAL,"portugueseFive","",this.VARIATIONS.WORDFIND);
       this.newGameRoom(dict.portuguese,this.BOARDTYPES.TORUS,"portugueseFive","",this.VARIATIONS.WORDFIND);
-      */
+      
 
       /*
       const noLunaBoard = [
@@ -60,7 +60,7 @@ export class ioManager {
       */
       //this.newGameRoom(dict.spanishLoose,this.BOARDTYPES.TORUS,"spanishDebug","",this.VARIATIONS.WORDFIND,noLunaBoard);
       
-
+      /*
       const noMatoBoard = [
         ['i','r','o','a','r'],
         ['t','o','a','r','i'],
@@ -71,6 +71,7 @@ export class ioManager {
 
       this.newGameRoom(dict.portuguese,this.BOARDTYPES.NORMAL,"portugueseFive","",
         this.VARIATIONS.WORDFIND,noMatoBoard);
+      */
 
       console.log('game rooms:',this.roomInfo);
 
